@@ -14,8 +14,8 @@ from app.voice_service import (
 
 def require_admin(authorization: str | None) -> None:
     expected = str(AUTH_KEY or "").strip()
-    if not expected:
-        return
+    if not expected or expected == "change-me":
+        raise HTTPException(status_code=503, detail={"error": "VOICE_AUTH_KEY not set"})
     raw = str(authorization or "").strip()
     token = raw[7:].strip() if raw.lower().startswith("bearer ") else raw
     if token != expected:
@@ -88,7 +88,7 @@ def create_router() -> APIRouter:
                 language_code=body.language_code,
                 access_token=body.access_token,
                 device_id=body.device_id,
-                proxy=body.proxy,
+                proxy="",
                 voice_session_id=body.voice_session_id,
             )
             return result
@@ -107,13 +107,15 @@ def create_router() -> APIRouter:
     ):
         require_admin(authorization)
         try:
-            raw = await image.read()
+            raw = await image.read(10 * 1024 * 1024 + 1)
+            if len(raw) > 10 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail={"error": "image too large, max 10MB"})
             return upload_voice_image(
                 image_bytes=raw,
                 image_name=image.filename or "image.png",
                 image_mime=image.content_type or "image/png",
                 access_token=access_token,
-                proxy=proxy,
+                proxy="",
                 voice_session_id=voice_session_id,
             )
         except VoiceServiceError as exc:

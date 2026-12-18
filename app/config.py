@@ -18,10 +18,10 @@ DATA_DIR = Path(_env("VOICE_DATA_DIR", str(BASE_DIR / "data")))
 STATIC_DIR = Path(_env("VOICE_STATIC_DIR", str(BASE_DIR / "static")))
 ACCOUNTS_FILE = Path(_env("VOICE_ACCOUNTS_FILE", str(DATA_DIR / "accounts.json")))
 
-AUTH_KEY = _env("VOICE_AUTH_KEY", "change-me")
+AUTH_KEY = _env("VOICE_AUTH_KEY", "")
 HTTP_PROXY = _env("VOICE_HTTP_PROXY") or _env("HTTPS_PROXY") or _env("HTTP_PROXY")
 IMPERSONATE = _env("VOICE_IMPERSONATE", "chrome136")
-SKIP_SSL_VERIFY = _env_bool("VOICE_SKIP_SSL_VERIFY", True)
+SKIP_SSL_VERIFY = _env_bool("VOICE_SKIP_SSL_VERIFY", False)
 SESSION_TTL_SECONDS = int(_env("VOICE_SESSION_TTL_SECONDS", str(6 * 60 * 60)))
 MAX_ACCOUNT_ATTEMPTS = max(1, int(_env("VOICE_MAX_ACCOUNT_ATTEMPTS", "4")))
 
